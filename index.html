@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PARA MOTOMOTO ❤️</title>
+    <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Pinyon+Script&display=swap" rel="stylesheet">
+    <style>
+        /* CSS para estilizar el juego - ¡Con un toque más romántico! */
+        body {
+            font-family: 'Pacifico', cursive; /* Fuente más suave y romántica (solo para el cuerpo) */
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            background-color: #ffe0e6; /* Rosa muy suave */
+            color: #4a148c; /* Morado oscuro para el texto principal */
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        h1 {
+            /* CAMBIO CLAVE: Usamos Arial, una fuente normal y sin cursiva */
+            font-family: Arial, sans-serif; 
+            font-size: 2.5em; /* Reducido para mejor visualización sin cursiva */
+            font-weight: bold;
+            color: #d81b60; /* Rosa vibrante */
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+
+        #tablero {
+            display: grid;
+            grid-template-columns: repeat(3, 100px);
+            grid-template-rows: repeat(3, 100px);
+            gap: 8px; /* Espacio entre casillas */
+            margin-bottom: 25px;
+            background-color: #ffcdd2; /* Rosa un poco más fuerte para el fondo del tablero */
+            padding: 10px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .casilla {
+            width: 100px;
+            height: 100px;
+            background-color: #ffffff; /* Blanco puro para las casillas */
+            border: 3px solid #f48fb1; /* Borde rosa suave */
+            border-radius: 10px; /* Bordes redondeados */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3.5em; /* Símbolos más grandes */
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease-in-out;
+            user-select: none;
+            color: #c2185b; /* Color de los símbolos */
+        }
+
+        .casilla:hover {
+            background-color: #fff3e0; /* Crema suave al pasar el ratón */
+            transform: scale(1.05); /* Pequeña animación */
+            border-color: #ffb74d; /* Naranja/dorado suave */
+        }
+
+        /* Colores especiales para X y O si quieres diferenciarlos */
+        .casilla[data-player="X"] {
+            color: #d81b60; /* Rosa vibrante para X (El símbolo de tu novio si es el primero) */
+        }
+        .casilla[data-player="O"] {
+            color: #4a148c; /* Morado oscuro para O */
+        }
+
+
+        button {
+            padding: 12px 25px;
+            font-size: 1.3em;
+            cursor: pointer;
+            background-color: #ec407a; /* Rosa oscuro */
+            color: white;
+            border: none;
+            border-radius: 30px; /* Botón más redondeado */
+            transition: background-color 0.3s ease, transform 0.2s ease;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        button:hover {
+            background-color: #d81b60; /* Rosa más oscuro al pasar el ratón */
+            transform: translateY(-2px); /* Pequeño levantamiento */
+        }
+    </style>
+</head>
+<body>
+
+    <h1>PARA MOTOMOTO ❤️</h1>
+    <div id="tablero">
+        <div class="casilla" data-index="0"></div>
+        <div class="casilla" data-index="1"></div>
+        <div class="casilla" data-index="2"></div>
+        <div class="casilla" data-index="3"></div>
+        <div class="casilla" data-index="4"></div>
+        <div class="casilla" data-index="5"></div>
+        <div class="casilla" data-index="6"></div>
+        <div class="casilla" data-index="7"></div>
+        <div class="casilla" data-index="8"></div>
+    </div>
+    <button onclick="reiniciarJuego()">Reiniciar Juego <span style="font-size: 1.2em;">💖</span></button>
+
+    <script>
+        const casillas = document.querySelectorAll('.casilla');
+        let tablero = ["", "", "", "", "", "", "", "", ""];
+        let jugadorActual = "X";
+        let juegoTerminado = false; 
+
+        const combinacionesGanadoras = [
+            [0, 1, 2], [3, 4, 5], [6, 7, 8], // Filas
+            [0, 3, 6], [1, 4, 7], [2, 5, 8], // Columnas
+            [0, 4, 8], [2, 4, 6]  // Diagonales
+        ];
+
+        function manejarClic(evento) {
+            const index = evento.target.getAttribute('data-index');
+
+            if (tablero[index] !== "" || juegoTerminado) {
+                return;
+            }
+
+            tablero[index] = jugadorActual;
+            evento.target.textContent = jugadorActual;
+            evento.target.setAttribute('data-player', jugadorActual); 
+
+            if (verificarGanador()) {
+                // CAMBIO CLAVE: Nuevo mensaje de victoria
+                const mensajeVictoria = "...Te amo mucho mi amor 💞 \nP.D. Viste quien te ama te hace juegos..";
+                
+                setTimeout(() => {
+                    alert(mensajeVictoria);
+                }, 100);
+                
+                juegoTerminado = true;
+                return;
+            }
+
+            if (tablero.every(celda => celda !== "")) {
+                alert("¡Es un empate! Intentemos de nuevo.");
+                juegoTerminado = true;
+                return;
+            }
+
+            jugadorActual = jugadorActual === "X" ? "O" : "X";
+        }
+
+        function verificarGanador() {
+            for (let i = 0; i < combinacionesGanadoras.length; i++) {
+                const [a, b, c] = combinacionesGanadoras[i];
+
+                if (tablero[a] && tablero[a] === tablero[b] && tablero[a] === tablero[c]) {
+                    casillas[a].style.backgroundColor = '#ffecb3'; 
+                    casillas[b].style.backgroundColor = '#ffecb3';
+                    casillas[c].style.backgroundColor = '#ffecb3';
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        function reiniciarJuego() {
+            tablero = ["", "", "", "", "", "", "", "", ""];
+            jugadorActual = "X";
+            juegoTerminado = false; 
+            casillas.forEach(casilla => {
+                casilla.textContent = "";
+                casilla.style.backgroundColor = '#ffffff'; 
+                casilla.removeAttribute('data-player'); 
+            });
+        }
+
+        casillas.forEach(casilla => {
+            casilla.addEventListener('click', manejarClic);
+        });
+    </script>
+
+</body>
+</html>
